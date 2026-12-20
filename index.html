@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>HOGWARTS</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cellipse cx='32' cy='50' rx='28' ry='7' fill='%233b2514' stroke='%23f5ca56' stroke-width='2'/%3E%3Cpath d='M16 48 C18 30, 26 18, 44 8 C41 20, 44 33, 49 48 Z' fill='%2359381f' stroke='%23f5ca56' stroke-width='1.5'/%3E%3Cpath d='M23 36 Q32 41 41 36' stroke='%23180e07' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@400;600;700&family=Inter:wght@400;500;600&display=swap');
+
+    :root {
+      --bg-top: #1f2252; --bg-mid: #0a0c22; --bg-deep: #03040c;
+      --accent: #e5b838; --accent-light: #fff0a6; --accent-dim: rgba(229, 184, 56, 0.42);
+      --secondary: #4e3b14; --text-main: #f6f0e2; --text-muted: #c8bfd8;
+      --panel-bg: rgba(12, 15, 36, 0.85); --border: rgba(229, 184, 56, 0.36); --particle-color: #ffe885;
+    }
+    body.house-gryffindor { --bg-top: #630909; --bg-mid: #250506; --bg-deep: #0d0203; --accent: #f0ba2d; --accent-light: #ffe785; --accent-dim: rgba(240, 186, 45, 0.48); --secondary: #9f0001; --panel-bg: rgba(34, 6, 8, 0.87); --border: rgba(240, 186, 45, 0.42); --particle-color: #ffd454; }
+    body.house-slytherin  { --bg-top: #165230; --bg-mid: #071e12; --bg-deep: #020b06; --accent: #c5d1cc; --accent-light: #ebfaf3; --accent-dim: rgba(110, 231, 160, 0.45); --secondary: #26633c; --panel-bg: rgba(7, 27, 16, 0.87); --border: rgba(110, 231, 160, 0.38); --particle-color: #6ee7a0; }
+    body.house-ravenclaw  { --bg-top: #18387d; --bg-mid: #081332; --bg-deep: #030713; --accent: #d4a353; --accent-light: #fae0a2; --accent-dim: rgba(140, 194, 255, 0.45); --secondary: #22356b; --panel-bg: rgba(8, 18, 46, 0.87); --border: rgba(140, 194, 255, 0.38); --particle-color: #8cc2ff; }
+    body.house-hufflepuff { --bg-top: #614c11; --bg-mid: #221c07; --bg-deep: #0d0b03; --accent: #f5ca56; --accent-light: #fff0a8; --accent-dim: rgba(245, 202, 86, 0.48); --secondary: #3b312a; --panel-bg: rgba(29, 24, 8, 0.88); --border: rgba(245, 202, 86, 0.42); --particle-color: #ffe052; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { width: 100%; min-height: 100%; background: radial-gradient(circle at 50% 0%, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-deep) 100%); color: var(--text-main); font-family: 'Inter', sans-serif; overflow-x: hidden; transition: background 0.85s ease; }
+    #bg-canvas, #fx-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    #bg-canvas { z-index: 0; } #fx-canvas { z-index: 60; }
+
+    .aurora-layer { position: fixed; inset: -20%; z-index: 1; pointer-events: none; background: radial-gradient(ellipse 65% 42% at 50% 18%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 72%), radial-gradient(ellipse 50% 40% at 80% 40%, color-mix(in srgb, var(--secondary) 36%, transparent), transparent 72%); filter: blur(48px); animation: auroraDrift 13s ease-in-out infinite alternate; }
+    @keyframes auroraDrift { 0% { transform: translate3d(-2%, -1%, 0) scale(1); } 100% { transform: translate3d(3%, 2%, 0) scale(1.09); } }
+
+    /* GİRİŞ EKRANI */
+    #landing-screen { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center; background: radial-gradient(circle at 50% 26%, rgba(36, 40, 96, 0.34) 0%, rgba(4, 5, 14, 0.84) 78%); transition: opacity 0.55s ease, transform 0.55s ease; }
+    #landing-screen.hidden { opacity: 0; transform: scale(1.04); pointer-events: none; }
+    .hogwarts-logo-wrap { position: relative; display: inline-flex; flex-direction: column; align-items: center; margin-bottom: 14px; z-index: 3; }
+    .hogwarts-logo-aura { position: absolute; inset: -18px -48px; border-radius: 999px; background: radial-gradient(circle, rgba(255, 224, 115, 0.34) 0%, rgba(229, 184, 56, 0.08) 55%, transparent 75%); filter: blur(18px); pointer-events: none; animation: auraPulse 3.2s ease-in-out infinite; }
+    @keyframes auraPulse { 0%, 100% { transform: scale(0.96); opacity: 0.72; } 50% { transform: scale(1.08); opacity: 1; } }
+    .hogwarts-logo { position: relative; font-family: 'Cinzel Decorative', serif; font-size: clamp(3.5rem, 11vw, 8.2rem); font-weight: 900; line-height: 0.98; letter-spacing: 0.08em; background: linear-gradient(180deg, #ffffff 0%, #fff0a6 34%, #e5b838 72%, #9c6e12 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 38px rgba(255, 215, 90, 0.65)) drop-shadow(0 12px 30px rgba(0, 0, 0, 0.95)); animation: logoGlow 3.6s ease-in-out infinite; }
+    @keyframes logoGlow { 0%, 100% { filter: drop-shadow(0 0 28px rgba(255, 215, 90, 0.52)) drop-shadow(0 12px 28px rgba(0,0,0,0.92)); } 50% { filter: drop-shadow(0 0 58px rgba(255, 240, 166, 0.92)) drop-shadow(0 14px 34px rgba(0,0,0,0.98)); } }
+    .logo-sub { font-family: 'Cinzel', serif; font-size: clamp(0.8rem, 2vw, 1.05rem); letter-spacing: 0.34em; color: var(--accent-light); margin-top: 6px; }
+    .wizard-name-box { display: flex; flex-direction: column; gap: 10px; width: min(410px, 100%); padding: 18px; border-radius: 18px; background: rgba(12, 14, 32, 0.84); border: 1px solid var(--border); backdrop-filter: blur(12px); margin: 8px 0 14px; position: relative; z-index: 3; }
+    .wizard-name-box label { font-family: 'Cinzel', serif; font-size: 0.82rem; color: var(--accent-light); letter-spacing: 0.1em; }
+    #wizard-name-input { width: 100%; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--border); background: rgba(4, 6, 15, 0.86); color: #fff; font-size: 1rem; text-align: center; outline: none; }
+    .name-error { font-size: 0.8rem; color: #ff8a8a; min-height: 14px; }
+    .landing-actions { display: flex; flex-wrap: wrap; gap: 11px; justify-content: center; position: relative; z-index: 3; }
+    .btn-magic { font-family: 'Cinzel', serif; font-weight: 700; font-size: 0.94rem; letter-spacing: 0.07em; padding: 12px 24px; border-radius: 999px; border: 1px solid var(--accent); cursor: pointer; transition: transform 0.2s ease, box-shadow 0.25s ease; }
+    .btn-primary { background: linear-gradient(135deg, var(--accent-light) 0%, var(--accent) 100%); color: #140f04; box-shadow: 0 0 26px var(--accent-dim); }
+    .btn-secondary { background: rgba(12, 16, 38, 0.86); color: var(--accent-light); }
+    .footer-socials { position: relative; z-index: 3; margin-top: 16px; display: flex; flex-direction: column; align-items: center; gap: 9px; }
+    .credit { font-family: 'Cinzel', serif; font-size: 0.78rem; color: var(--accent-light); opacity: 0.82; letter-spacing: 0.16em; }
+    .social-links { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+    .social-link { display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border); background: rgba(10, 13, 30, 0.82); color: var(--accent-light); text-decoration: none; font-size: 0.84rem; font-weight: 600; }
+    .social-link svg { width: 16px; height: 16px; fill: currentColor; }
+    .castle-silhouette { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: min(1020px, 100vw); opacity: 0.42; pointer-events: none; z-index: 1; }
+
+    /* SEÇMEN ŞAPKA */
+    #sorting-screen { position: fixed; inset: 0; z-index: 45; display: none; align-items: center; justify-content: center; padding: 18px; background: radial-gradient(circle at 50% 25%, rgba(50, 35, 16, 0.9) 0%, rgba(6, 5, 12, 0.97) 78%); }
+    #sorting-screen.open { display: flex; }
+    .sorting-card { width: min(720px, 100%); max-height: 92vh; overflow-y: auto; padding: 26px 22px; border-radius: 22px; background: rgba(16, 13, 24, 0.94); border: 1px solid var(--accent); text-align: center; }
+    .hat-stage { height: 165px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+    .sorting-hat-svg { width: 172px; transform-origin: 50% 85%; }
+    .sorting-hat-svg.idle { animation: hatIdle 3s ease-in-out infinite; }
+    .sorting-hat-svg.talking { animation: hatTalk 0.4s ease-in-out infinite; }
+    .sorting-hat-svg.thinking { animation: hatThink 1s ease-in-out infinite; }
+    @keyframes hatIdle { 0%,100% { transform: rotate(-2deg) translateY(0); } 50% { transform: rotate(2deg) translateY(-5px); } }
+    @keyframes hatTalk { 0%,100% { transform: rotate(-4deg) scaleY(1); } 50% { transform: rotate(4deg) scaleY(1.06); } }
+    @keyframes hatThink { 0%,100% { transform: rotate(-7deg) translateX(-4px); } 50% { transform: rotate(7deg) translateX(4px); } }
+    .speech-bubble { margin: 0 auto 16px; padding: 15px 20px; max-width: 600px; min-height: 74px; border-radius: 16px; background: rgba(255,255,255,0.06); border: 1px solid var(--accent-dim); font-family: 'Cinzel', serif; font-size: clamp(0.95rem, 2.2vw, 1.12rem); line-height: 1.55; color: var(--accent-light); display: flex; align-items: center; justify-content: center; }
+    .choices-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    @media (max-width: 600px) { .choices-grid { grid-template-columns: 1fr; } }
+    .choice-btn { text-align: left; padding: 13px 15px; border-radius: 13px; border: 1px solid var(--border); background: rgba(26,22,38,0.88); color: var(--text-main); font-size: 0.92rem; cursor: pointer; }
+    .house-result-box { padding: 20px; border-radius: 16px; border: 2px solid var(--accent); background: rgba(255,255,255,0.05); margin-top: 10px; }
+    .house-result-title { font-family: 'Cinzel Decorative', serif; font-size: clamp(2rem, 5vw, 2.9rem); color: var(--accent-light); margin-bottom: 6px; }
+
+    /* ANSİKLOPEDİ */
+    #app-screen { position: relative; z-index: 10; max-width: 1460px; margin: 0 auto; padding: 18px 16px 44px; opacity: 0; transition: opacity 0.5s ease; display: none; }
+    #app-screen.visible { display: block; opacity: 1; }
+
+    .top-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-radius: 18px; background: var(--panel-bg); border: 1px solid var(--border); backdrop-filter: blur(12px); margin-bottom: 16px; }
+    .brand-mini { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+    .brand-mini h1 { font-family: 'Cinzel Decorative', serif; font-size: 1.6rem; color: var(--accent-light); }
+    .brand-mini span { font-size: 0.78rem; color: var(--text-muted); display: block; }
+    .top-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .chip-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px; border-radius: 999px; border: 1px solid var(--border); background: rgba(255,255,255,0.06); color: var(--accent-light); font-family: 'Cinzel', serif; font-size: 0.8rem; cursor: pointer; }
+    .chip-btn:hover, .chip-btn.active-music { background: rgba(255,255,255,0.16); border-color: var(--accent-light); }
+
+    .filter-panel { background: var(--panel-bg); border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px; margin-bottom: 16px; }
+    .search-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    #search-input { flex: 1; min-width: 210px; padding: 11px 15px; border-radius: 12px; border: 1px solid var(--border); background: rgba(4,6,16,0.75); color: #fff; font-size: 0.95rem; outline: none; }
+    .count-badge { display: inline-flex; align-items: center; padding: 0 14px; border-radius: 12px; background: rgba(255,255,255,0.08); border: 1px solid var(--accent-dim); color: var(--accent-light); font-size: 0.85rem; font-weight: 600; }
+    .alpha-bar { display: flex; flex-wrap: wrap; gap: 5px; }
+    .alpha-btn { min-width: 30px; height: 30px; padding: 0 7px; border-radius: 8px; border: 1px solid var(--border); background: rgba(255,255,255,0.04); color: var(--text-muted); font-family: 'Cinzel', serif; font-size: 0.76rem; font-weight: 600; cursor: pointer; }
+    .alpha-btn.active { background: var(--accent); color: #120d03; }
+
+    .layout-grid { display: grid; grid-template-columns: 1.05fr 0.95fr 0.42fr; gap: 16px; align-items: start; }
+    @media (max-width: 1180px) { .layout-grid { grid-template-columns: 1.1fr 0.9fr; } .dumbledore-panel { grid-column: 1 / -1; } }
+    @media (max-width: 920px) { .layout-grid { grid-template-columns: 1fr; } .stage-panel { order: -1; } }
+
+    .spells-panel, .stage-panel, .dumbledore-panel { background: var(--panel-bg); border: 1px solid var(--border); border-radius: 18px; padding: 16px; backdrop-filter: blur(12px); }
+    .spells-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(154px, 1fr)); gap: 9px; max-height: 640px; overflow-y: auto; padding-right: 4px; }
+    .spell-btn { position: relative; text-align: left; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.14); background: rgba(7,9,20,0.72); color: var(--text-main); cursor: pointer; overflow: hidden; }
+    .spell-btn::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--spell-color, var(--accent)); }
+    .spell-btn.active { border-color: var(--spell-color, var(--accent)); background: rgba(255,255,255,0.13); }
+    .spell-btn-name { font-family: 'Cinzel', serif; font-size: 0.84rem; font-weight: 700; color: var(--accent-light); margin-bottom: 2px; }
+    .spell-btn-cat { font-size: 0.68rem; color: var(--text-muted); }
+
+    .stage-panel { position: sticky; top: 14px; }
+    .wand-stage { position: relative; height: 300px; border-radius: 16px; border: 1px solid var(--border); background: radial-gradient(circle at 72% 45%, rgba(255,255,255,0.08) 0%, transparent 45%), radial-gradient(circle at 28% 55%, color-mix(in srgb, var(--accent) 16%, transparent) 0%, rgba(4,6,15,0.96) 76%); overflow: hidden; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; margin-bottom: 14px; }
+    .wand-stage.shake { animation: stageShake 0.48s cubic-bezier(.36,.07,.19,.97) both; }
+    @keyframes stageShake { 10%,90% { transform: translate3d(-3px,1px,0); } 20%,80% { transform: translate3d(4px,-2px,0); } 30%,50%,70% { transform: translate3d(-5px,3px,0); } 40%,60% { transform: translate3d(5px,-2px,0); } }
+    #stage-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+    .wand-holder { position: relative; width: 215px; height: 74px; transform-origin: 22px 37px; transform: rotate(-18deg) translateY(14px); z-index: 4; }
+    .wand-tip-glow { position: absolute; right: 0; top: 50%; width: 24px; height: 24px; border-radius: 50%; transform: translate(50%,-50%) scale(0.3); opacity: 0; pointer-events: none; filter: blur(2px); }
+    .target-orb-wrap { position: relative; width: 106px; height: 106px; display: flex; align-items: center; justify-content: center; z-index: 3; margin-right: 8px; }
+    .target-ring { position: absolute; inset: 0; border-radius: 50%; border: 2px dashed var(--accent-dim); animation: ringSpin 9s linear infinite; }
+    .target-shield { position: absolute; inset: -6px; border-radius: 50%; border: 3px solid rgba(56,189,248,0.85); box-shadow: 0 0 24px rgba(56,189,248,0.65); opacity: 0; transform: scale(0.75); transition: all 0.3s ease; pointer-events: none; }
+    .target-shield.active { opacity: 1; transform: scale(1.06); }
+    .target-ice { position: absolute; inset: -4px; border-radius: 22px; border: 2px solid rgba(103,232,249,0.9); background: rgba(103,232,249,0.14); opacity: 0; transition: opacity 0.3s ease; pointer-events: none; }
+    .target-ice.active { opacity: 1; }
+    @keyframes ringSpin { to { transform: rotate(360deg); } }
+    .target-core { width: 58px; height: 58px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, rgba(255,255,255,0.28), rgba(15,18,40,0.85)); border: 1px solid var(--accent-light); display: flex; align-items: center; justify-content: center; font-size: 1.65rem; }
+    .wand-owner-tag { position: absolute; left: 12px; bottom: 10px; font-size: 0.72rem; color: var(--accent-light); background: rgba(0,0,0,0.68); border: 1px solid var(--accent-dim); padding: 4px 10px; border-radius: 999px; z-index: 5; }
+    .spell-badge-stage { position: absolute; right: 12px; top: 10px; font-family: 'Cinzel', serif; font-size: 0.7rem; padding: 4px 10px; border-radius: 999px; background: rgba(0,0,0,0.6); border: 1px solid var(--accent-dim); color: var(--accent-light); z-index: 5; }
+
+    .spell-info-box { padding: 15px; border-radius: 14px; background: rgba(5,7,17,0.72); border: 1px solid var(--border); }
+    .spell-title { font-family: 'Cinzel Decorative', serif; font-size: 1.4rem; color: var(--accent-light); margin-bottom: 6px; }
+    .spell-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; font-size: 0.75rem; }
+    .meta-pill { padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: var(--text-muted); }
+    .spell-desc { font-size: 0.92rem; line-height: 1.58; color: #f2ecde; margin-bottom: 10px; }
+    .motion-box { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 0.8rem; color: var(--accent-light); }
+    .motion-svg { width: 112px; height: 42px; border-radius: 8px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); padding: 4px; }
+    .stage-actions { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 12px; }
+    .btn-cast { padding: 11px; border-radius: 12px; border: 1px solid var(--accent-light); background: linear-gradient(135deg, var(--accent-light) 0%, var(--accent) 100%); color: #140f04; font-family: 'Cinzel', serif; font-weight: 700; cursor: pointer; }
+    .btn-fav { padding: 11px 14px; border-radius: 12px; border: 1px solid var(--border); background: rgba(255,255,255,0.06); color: var(--accent-light); font-family: 'Cinzel', serif; cursor: pointer; }
+
+    /* DUMBLEDORE */
+    .dumbledore-panel { position: sticky; top: 14px; text-align: center; }
+    .dumbledore-card { width: 100%; border: 1px solid var(--border); border-radius: 16px; background: radial-gradient(circle at 50% 20%, rgba(255, 228, 145, 0.16), rgba(8, 10, 22, 0.9)); padding: 16px 12px; cursor: pointer; }
+    .dumbledore-svg { width: 138px; height: auto; margin: 0 auto 8px; display: block; }
+    .dumbledore-name { font-family: 'Cinzel Decorative', serif; font-size: 1rem; color: var(--accent-light); margin-bottom: 4px; }
+    .dumbledore-hint { font-size: 0.74rem; color: var(--text-muted); margin-bottom: 12px; }
+    .dumbledore-quote { font-family: 'Cinzel', serif; font-size: 0.86rem; line-height: 1.55; color: #fff4d1; padding: 12px; border-radius: 12px; background: rgba(0,0,0,0.35); border: 1px solid var(--accent-dim); }
+
+    /* GÜÇLENDİRİLMİŞ AYRI 1V1 DÜELLO SAYFASI */
+    #duel-screen { position: fixed; inset: 0; z-index: 55; display: none; overflow-y: auto; padding: 20px 16px 40px; background: radial-gradient(circle at 50% 12%, rgba(88, 20, 26, 0.92) 0%, rgba(5, 6, 15, 0.98) 78%); }
+    #duel-screen.open { display: block; }
+    .duel-wrap { max-width: 1080px; margin: 0 auto; }
+    .duel-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .duel-top h2 { font-family: 'Cinzel Decorative', serif; font-size: 1.6rem; color: var(--accent-light); }
+    .hp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+    .hp-card { padding: 14px; border-radius: 14px; background: var(--panel-bg); border: 1px solid var(--border); }
+    .hp-bar-bg, .mp-bar-bg { height: 14px; border-radius: 999px; background: rgba(255,255,255,0.1); overflow: hidden; margin-top: 8px; }
+    .mp-bar-bg { height: 8px; margin-top: 6px; }
+    .hp-bar-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #ef4444, #f59e0b, #22c55e); transition: width 0.35s ease; }
+    .mp-bar-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #38bdf8, #818cf8); transition: width 0.35s ease; }
+
+    .duel-arena { position: relative; height: 290px; border-radius: 20px; border: 1px solid var(--accent); background: radial-gradient(circle at 50% 45%, rgba(255,215,90,0.14), rgba(4,5,12,0.97)); overflow: hidden; margin-bottom: 14px; box-shadow: inset 0 0 60px rgba(0,0,0,0.75); }
+    .duel-arena.shake { animation: stageShake 0.45s cubic-bezier(.36,.07,.19,.97) both; }
+    #duel-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+    .duel-side { position: absolute; bottom: 26px; z-index: 4; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .duel-side.player { left: 26px; }
+    .duel-side.bot { right: 26px; }
+    .duel-avatar { font-size: 3.1rem; filter: drop-shadow(0 8px 18px rgba(0,0,0,0.8)); transition: transform 0.2s ease; }
+    .duel-wand-svg { width: 132px; height: 34px; transform-origin: left center; transition: transform 0.2s ease; }
+    .duel-side.bot .duel-wand-svg { transform: scaleX(-1); transform-origin: right center; }
+    .duel-shield-dome { position: absolute; inset: -14px -18px; border-radius: 999px; border: 3px solid rgba(56,189,248,0.9); background: radial-gradient(circle, rgba(56,189,248,0.22), transparent 72%); box-shadow: 0 0 28px rgba(56,189,248,0.75); opacity: 0; transition: opacity 0.25s ease; pointer-events: none; }
+    .duel-shield-dome.active { opacity: 1; }
+    .duel-status-tag { font-size: 0.72rem; padding: 3px 9px; border-radius: 999px; background: rgba(0,0,0,0.72); border: 1px solid var(--border); color: var(--accent-light); }
+
+    .duel-log { min-height: 56px; padding: 12px 16px; border-radius: 12px; background: rgba(0,0,0,0.52); border: 1px solid var(--border); font-family: 'Cinzel', serif; color: var(--accent-light); margin-bottom: 14px; text-align: center; line-height: 1.5; }
+    .duel-moves { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .duel-move-btn { padding: 14px; border-radius: 14px; border: 1px solid var(--accent); background: rgba(18, 22, 46, 0.92); color: var(--accent-light); font-family: 'Cinzel', serif; font-weight: 700; cursor: pointer; transition: transform 0.15s ease, background 0.2s ease; }
+    .duel-move-btn:hover:not(:disabled) { transform: translateY(-2px); background: rgba(255,255,255,0.16); }
+    .duel-move-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .duel-history { padding: 12px 14px; border-radius: 14px; background: rgba(8,10,22,0.82); border: 1px solid var(--border); max-height: 130px; overflow-y: auto; font-size: 0.82rem; color: var(--text-muted); }
+    .duel-history div { padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+
+    /* MODALLAR */
+    .modal-overlay { position: fixed; inset: 0; z-index: 80; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(3,4,12,0.85); backdrop-filter: blur(8px); }
+    .modal-overlay.open { display: flex; }
+    .modal-card { width: min(860px, 100%); max-height: 90vh; overflow-y: auto; background: var(--panel-bg); border: 1px solid var(--accent); border-radius: 20px; padding: 24px; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .modal-header h2 { font-family: 'Cinzel Decorative', serif; font-size: 1.45rem; color: var(--accent-light); }
+    .close-btn { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--accent-dim); background: rgba(255,255,255,0.08); color: var(--accent-light); font-size: 1.2rem; cursor: pointer; }
+    .wands-grid, .houses-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+    .wand-card, .house-pick-card { padding: 16px; border-radius: 14px; border: 1px solid var(--border); background: rgba(7,9,20,0.75); cursor: pointer; }
+    .wand-card.selected, .house-pick-card.selected { border-color: var(--accent-light); background: rgba(255,255,255,0.14); }
+    .wand-card-preview { height: 48px; margin-bottom: 8px; }
+    .wand-card-title { font-family: 'Cinzel', serif; font-weight: 700; color: var(--accent-light); margin-bottom: 4px; }
+    .wand-card-meta { font-size: 0.78rem; color: var(--text-muted); }
+    .quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+    @media (max-width: 600px) { .quiz-options, .hp-grid { grid-template-columns: 1fr; } .duel-wand-svg { width: 82px; } }
+  </style>
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+  <div class="aurora-layer"></div>
+  <canvas id="fx-canvas"></canvas>
+
+  <!-- 1. GİRİŞ EKRANI -->
+  <section id="landing-screen">
+    <div class="hogwarts-logo-wrap">
+      <div class="hogwarts-logo-aura"></div>
+      <div class="hogwarts-logo">HOGWARTS</div>
+      <div class="logo-sub">BÜYÜCÜLÜK &amp; BÜYÜ ANSİKLOPEDİSİ</div>
+    </div>
+    <div class="wizard-name-box">
+      <label for="wizard-name-input">🪄 BÜYÜCÜ ADINI YAZ</label>
+      <input id="wizard-name-input" type="text" maxlength="24" placeholder="Örn: Albus Dumbledore" />
+      <div class="name-error" id="name-error"></div>
+      <button class="btn-magic btn-primary" id="confirm-name-btn">Büyücü Adını Onayla</button>
+    </div>
+    <div class="landing-actions">
+      <button class="btn-magic btn-secondary" id="open-wand-landing">🪄 Asa Seç (<span id="landing-wand-short">Harry Potter</span>)</button>
+      <button class="btn-magic btn-secondary" id="toggle-music-landing">🎵 Tema Müziği: Kapalı</button>
+    </div>
+    <div class="footer-socials">
+      <div class="credit">DESIGNED BY MUSTIZSY</div>
+      <div class="social-links">
+        <a class="social-link" href="https://x.com/mustizsy" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          <span>mustizsy</span>
+        </a>
+        <a class="social-link" href="https://instagram.com/mustizsy" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24"><path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6m9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3Z"/></svg>
+          <span>mustizsy</span>
+        </a>
+      </div>
+    </div>
+    <svg class="castle-silhouette" viewBox="0 0 1000 220" fill="none">
+      <path d="M0 220V190H120V160H150V115L162 85L174 115V145H210V130H240V90L256 42L272 90V125H310V155H350V105L365 62L380 105V140H420V110L445 30L470 110V135H505V75L520 20L535 75V130H575V115L592 68L609 115V148H655V102L672 58L689 102V138H735V120H770V145H815V108L828 76L841 108V160H885V190H1000V220H0Z" fill="#050611"/>
+    </svg>
+  </section>
+
+  <!-- 2. SEÇMEN ŞAPKA -->
+  <section id="sorting-screen">
+    <div class="sorting-card">
+      <div class="hat-stage">
+        <svg id="sorting-hat-svg" class="sorting-hat-svg idle" viewBox="0 0 220 175">
+          <defs><linearGradient id="hatGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#5d3f26"/><stop offset="55%" stop-color="#3c2614"/><stop offset="100%" stop-color="#22150b"/></linearGradient></defs>
+          <ellipse cx="110" cy="142" rx="96" ry="22" fill="#2c1b0e" stroke="#6f4c2e" stroke-width="2.5"/>
+          <path d="M52 138 C56 98,72 68,92 48 C108 32,130 16,152 18 C142 32,146 56,156 80 C166 104,168 124,168 138 Z" fill="url(#hatGrad)" stroke="#1b1008" stroke-width="2.5"/>
+          <ellipse cx="92" cy="96" rx="8" ry="4" fill="#120a05"/><ellipse cx="128" cy="96" rx="8" ry="4" fill="#120a05"/>
+          <path d="M78 120 Q110 132 142 120 Q110 124 78 120 Z" fill="#0d0603" stroke="#1b1008" stroke-width="3"/>
+        </svg>
+      </div>
+      <div class="speech-bubble" id="hat-speech">Hoş geldin... Başını bana bırak, zihninin derinliklerine bakalım!</div>
+      <div id="hat-start-area"><button class="btn-magic btn-primary" id="start-sorting-btn">🎩 Hane Seç!</button></div>
+      <div id="hat-question-area" style="display:none;">
+        <div id="question-progress" style="font-size:0.78rem;color:var(--text-muted);letter-spacing:0.12em;margin-bottom:10px;">Soru 1 / 3</div>
+        <div class="choices-grid" id="choices-grid"></div>
+      </div>
+      <div id="hat-result-area" style="display:none;">
+        <div class="house-result-box">
+          <div style="font-size:0.84rem;color:var(--text-muted);letter-spacing:0.12em;">SEÇİLEN HANEN</div>
+          <div class="house-result-title" id="result-house-name">GRYFFINDOR</div>
+          <p id="result-house-desc" style="color:#f0eadc;line-height:1.55;margin-bottom:16px;"></p>
+          <button class="btn-magic btn-primary" id="enter-encyclopedia-btn">⚡ Hogwarts Ansiklopedisine Gir</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. HOGWARTS ANSİKLOPEDİ -->
+  <main id="app-screen">
+    <header class="top-bar">
+      <div class="brand-mini" id="back-home">
+        <svg id="house-crest-svg" width="44" height="44" viewBox="0 0 48 48"></svg>
+        <div>
+          <h1>HOGWARTS</h1>
+          <span id="top-house-subtitle">Büyücü • Büyü Ansiklopedisi</span>
+        </div>
+      </div>
+      <div class="top-controls">
+        <button class="chip-btn" id="open-duel-btn">⚔️ 1v1 Düello</button>
+        <button class="chip-btn" id="open-quiz-btn">⚡ Büyü Testi</button>
+        <button class="chip-btn" id="download-card-btn">🪪 Öğrenci Kartı</button>
+        <button class="chip-btn" id="direct-house-btn">🏴 Hane</button>
+        <button class="chip-btn" id="open-wand-app">🪄 Asa: <strong id="top-wand-name">Harry Potter</strong></button>
+        <button class="chip-btn" id="music-toggle">🎵 Müzik: Kapalı</button>
+        <button class="chip-btn" id="sound-toggle">🔊 Ses Açık</button>
+      </div>
+    </header>
+
+    <section class="filter-panel">
+      <div class="search-row">
+        <input id="search-input" type="text" placeholder="Büyü ara... (örn: Aberto, Expecto, Lumos, Wingardium)" />
+        <div class="count-badge" id="spell-count">0 Büyü</div>
+      </div>
+      <div class="alpha-bar" id="alpha-bar"></div>
+    </section>
+
+    <div class="layout-grid">
+      <section class="spells-panel"><div class="spells-grid" id="spells-grid"></div></section>
+
+      <aside class="stage-panel">
+        <div class="wand-stage" id="wand-stage">
+          <canvas id="stage-canvas"></canvas>
+          <div class="spell-badge-stage" id="stage-category">Tılsım</div>
+          <div class="wand-holder" id="wand-holder">
+            <div id="wand-svg-container"></div>
+            <div class="wand-tip-glow" id="wand-tip-glow"></div>
+          </div>
+          <div class="target-orb-wrap">
+            <div class="target-ring"></div>
+            <div class="target-shield" id="target-shield"></div>
+            <div class="target-ice" id="target-ice"></div>
+            <div class="target-core" id="target-core">✨</div>
+          </div>
+          <div class="wand-owner-tag" id="wand-owner-tag">Harry Potter Asası</div>
+        </div>
+        <div class="spell-info-box">
+          <h2 class="spell-title" id="info-title">Bir Büyü Seç</h2>
+          <div class="spell-meta">
+            <span class="meta-pill" id="info-pronunciation">Okunuş: —</span>
+            <span class="meta-pill" id="info-category">Tür: —</span>
+            <span class="meta-pill" id="info-color">Işık: Altın</span>
+          </div>
+          <p class="spell-desc" id="info-desc"></p>
+          <div class="motion-box">
+            <div>Asa Hareketi: <strong id="info-motion">lift</strong></div>
+            <svg class="motion-svg" id="motion-svg" viewBox="0 0 110 40"></svg>
+          </div>
+          <div class="stage-actions">
+            <button class="btn-cast" id="cast-again-btn">✨ Büyüyü Tekrar Yap</button>
+            <button class="btn-fav" id="fav-spell-btn" title="Favori Büyü Yap">⭐ Favori</button>
+          </div>
+        </div>
+      </aside>
+
+      <aside class="dumbledore-panel">
+        <div class="dumbledore-card" id="dumbledore-card">
+          <svg class="dumbledore-svg" viewBox="0 0 160 180">
+            <path d="M24 176 C28 134, 48 118, 80 118 C112 118, 132 134, 136 176 Z" fill="#5e3d7a" stroke="#f0d27a" stroke-width="2"/>
+            <path d="M36 74 L80 16 L124 74 Z" fill="#462b63" stroke="#f0d27a" stroke-width="2"/>
+            <ellipse cx="80" cy="74" rx="54" ry="11" fill="#321d4a" stroke="#f0d27a" stroke-width="2"/>
+            <circle cx="80" cy="96" r="24" fill="#f2d6be"/>
+            <path d="M54 96 C54 134, 64 166, 80 170 C96 166, 106 134, 106 96 C96 106, 64 106, 54 96 Z" fill="#e9eef5"/>
+            <circle cx="71" cy="94" r="6" fill="none" stroke="#f0d27a" stroke-width="1.8"/><circle cx="89" cy="94" r="6" fill="none" stroke="#f0d27a" stroke-width="1.8"/>
+            <line x1="77" y1="94" x2="83" y2="94" stroke="#f0d27a" stroke-width="1.8"/>
+          </svg>
+          <div class="dumbledore-name">Albus Dumbledore</div>
+          <div class="dumbledore-hint">Özlü söz için tıkla</div>
+          <div class="dumbledore-quote" id="dumbledore-quote">“Mutluluk en karanlık zamanlarda bile bulunabilir, yeter ki ışığı yakmayı bilsin insan.”</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- GÜÇLENDİRİLMİŞ AYRI 1V1 DÜELLO SAYFASI -->
+  <section id="duel-screen">
+    <div class="duel-wrap">
+      <div class="duel-top">
+        <h2>⚔️ 1v1 Büyücü Düellosu</h2>
+        <div style="display:flex;gap:8px;">
+          <button class="chip-btn" id="restart-duel-btn">↻ Yeniden Başlat</button>
+          <button class="chip-btn" id="exit-duel-btn">← Ansiklopediye Dön</button>
+        </div>
+      </div>
+      <div class="hp-grid">
+        <div class="hp-card">
+          <div style="display:flex;justify-content:space-between;"><strong id="duel-player-label">Büyücü</strong><span id="duel-player-hp">100 HP</span></div>
+          <div class="hp-bar-bg"><div class="hp-bar-fill" id="duel-player-bar"></div></div>
+          <div class="mp-bar-bg"><div class="mp-bar-fill" id="duel-player-mp"></div></div>
+        </div>
+        <div class="hp-card">
+          <div style="display:flex;justify-content:space-between;"><strong>Karanlık Düellocu (Bot)</strong><span id="duel-bot-hp">100 HP</span></div>
+          <div class="hp-bar-bg"><div class="hp-bar-fill" id="duel-bot-bar"></div></div>
+          <div class="mp-bar-bg"><div class="mp-bar-fill" id="duel-bot-mp"></div></div>
+        </div>
+      </div>
+      <div class="duel-arena" id="duel-arena">
+        <canvas id="duel-canvas"></canvas>
+        <div class="duel-side player" id="duel-player-side">
+          <div class="duel-shield-dome" id="duel-player-shield"></div>
+          <div class="duel-avatar" id="duel-p-icon">🧙‍♂️</div>
+          <div class="duel-wand-svg" id="duel-player-wand"></div>
+          <div class="duel-status-tag" id="duel-player-tag">Hazır</div>
+        </div>
+        <div class="duel-side bot" id="duel-bot-side">
+          <div class="duel-shield-dome" id="duel-bot-shield"></div>
+          <div class="duel-avatar" id="duel-b-icon">🧛‍♂️</div>
+          <div class="duel-wand-svg" id="duel-bot-wand"></div>
+          <div class="duel-status-tag" id="duel-bot-tag">Hazır</div>
+        </div>
+      </div>
+      <div class="duel-log" id="duel-log">Düello başladı! Seçtiğin asayla hamleni yap.</div>
+      <div class="duel-moves">
+        <button class="duel-move-btn" data-move="stupefy">⚡ Stupefy<br><small>15 MP • 24 Hasar</small></button>
+        <button class="duel-move-btn" data-move="expelliarmus">🪄 Expelliarmus<br><small>20 MP • 18 Hasar + Sersem</small></button>
+        <button class="duel-move-btn" data-move="protego">🛡️ Protego<br><small>10 MP • Kalkan + 12 Can</small></button>
+        <button class="duel-move-btn" data-move="avada">💀 Avada Kedavra<br><small>55 MP • 48 Hasar</small></button>
+      </div>
+      <div class="duel-history" id="duel-history"></div>
+    </div>
+  </section>
+
+  <!-- MODALLAR -->
+  <div class="modal-overlay" id="house-modal"><div class="modal-card"><div class="modal-header"><h2>🏰 Hane Seç</h2><button class="close-btn" id="close-house-modal">×</button></div><div class="houses-grid" id="houses-grid"></div></div></div>
+  <div class="modal-overlay" id="wand-modal"><div class="modal-card"><div class="modal-header"><h2>🪄 Asanı Seç</h2><button class="close-btn" id="close-wand-modal">×</button></div><div class="wands-grid" id="wands-grid"></div></div></div>
+  <div class="modal-overlay" id="quiz-modal">
+    <div class="modal-card" style="max-width:540px;text-align:center;">
+      <div class="modal-header"><h2>⚡ Büyü Testi</h2><button class="close-btn" id="close-quiz-modal">×</button></div>
+      <div style="color:var(--accent-light);margin-bottom:8px;">Skor: <strong id="quiz-score">0</strong> • Süre: <strong id="quiz-timer">5</strong>s</div>
+      <p id="quiz-prompt" style="font-family:'Cinzel',serif;font-size:1.05rem;line-height:1.5;"></p>
+      <div class="quiz-options" id="quiz-options"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'hogwarts_mustizsy_v1';
+    let audioCtx = null, soundEnabled = true, musicEnabled = false, bgmTimer = null, themeIdx = 0;
+
+    function getAudioCtx() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+    function playSpellSound(type) {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx(), now = ctx.currentTime;
+      const master = ctx.createGain(); master.gain.setValueAtTime(0.22, now); master.connect(ctx.destination);
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = (type === 'dark' || type === 'curse') ? 'sawtooth' : 'triangle';
+      osc.frequency.setValueAtTime(type === 'curse' ? 220 : 540, now);
+      osc.frequency.exponentialRampToValueAtTime(type === 'curse' ? 45 : 1180, now + 0.35);
+      g.gain.setValueAtTime(0.01, now); g.gain.linearRampToValueAtTime(0.3, now + 0.06); g.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+      osc.connect(g); g.connect(master); osc.start(now); osc.stop(now + 0.68);
+    }
+
+    const THEME_SEQ = [[493.88,0.5],[739.99,0.75],[698.46,0.25],[739.99,0.5],[987.77,0.5],[880,0.75],[739.99,0.5],[659.25,1]];
+    function playThemeNote() {
+      if (!musicEnabled) return;
+      const ctx = getAudioCtx(), [freq, beats] = THEME_SEQ[themeIdx++ % THEME_SEQ.length], now = ctx.currentTime, dur = beats * 0.42;
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = 'triangle'; osc.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.065, now + 0.04); g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+      osc.connect(g); g.connect(ctx.destination); osc.start(now); osc.stop(now + dur + 0.04);
+      bgmTimer = setTimeout(playThemeNote, dur * 1000);
+    }
+    function toggleMusic() {
+      musicEnabled = !musicEnabled; clearTimeout(bgmTimer);
+      if (musicEnabled) { getAudioCtx(); playThemeNote(); }
+      const label = musicEnabled ? '🎵 Müzik: Açık' : '🎵 Müzik: Kapalı';
+      document.getElementById('music-toggle').textContent = label;
+      document.getElementById('music-toggle').classList.toggle('active-music', musicEnabled);
+      document.getElementById('toggle-music-landing').textContent = musicEnabled ? '🎵 Tema Müziği: Açık' : '🎵 Tema Müziği: Kapalı';
+    }
+
+    const DUMBLEDORE_QUOTES = [
+      '“Mutluluk en karanlık zamanlarda bile bulunabilir, yeter ki ışığı yakmayı bilsin insan.”',
+      '“Bizi biz yapan yeteneklerimizden çok seçimlerimizdir.”',
+      '“Sözler, en tükenmez büyü kaynağımızdır.”',
+      '“Büyük ve asil bir zihin için ölüm, yalnızca bir sonraki büyük maceradır.”'
+    ];
+    let quoteIdx = 0;
+    document.getElementById('dumbledore-card').addEventListener('click', () => {
+      quoteIdx = (quoteIdx + 1) % DUMBLEDORE_QUOTES.length;
+      document.getElementById('dumbledore-quote').textContent = DUMBLEDORE_QUOTES[quoteIdx];
+      playSpellSound('light');
+    });
+
+    const HOUSES = {
+      gryffindor: { name: 'GRYFFINDOR', icon: '🦁', motto: 'Cesaret & Şövalyelik', desc: 'Cesur yürekli büyücülerin hanesi.', color: '#f0ba2d', bg: '#7f0909' },
+      slytherin:  { name: 'SLYTHERIN',  icon: '🐍', motto: 'Hırs & Kurnazlık',   desc: 'Zeki ve kararlı liderlerin hanesi.', color: '#aaaaaa', bg: '#1a472a' },
+      ravenclaw:  { name: 'RAVENCLAW',  icon: '🦅', motto: 'Bilgelik & Zeka',    desc: 'Meraklı ve bilge zihinlerin hanesi.', color: '#946b2d', bg: '#0e1a40' },
+      hufflepuff: { name: 'HUFFLEPUFF', icon: '🦡', motto: 'Sadakat & Sabır',    desc: 'Adil ve dost canlısı kahramanların hanesi.', color: '#372e29', bg: '#ecb939' }
+    };
+
+    const WANDS = [
+      { id: 'harry', name: 'Harry Potter Asası', short: 'Harry Potter', wood: 'Çobanpüskülü, Anka Tüyü', glow: '#ffd25a', svg: `<svg viewBox="0 0 260 60" width="100%" height="100%"><path d="M12 30 C16 20,42 20,62 24 L248 27 C252 27.5,252 32.5,248 33 L62 36 C42 40,16 40,12 30 Z" fill="#704224"/></svg>` },
+      { id: 'voldemort', name: 'Lord Voldemort Asası', short: 'Voldemort', wood: 'Porsuk Ağacı', glow: '#39ff7a', svg: `<svg viewBox="0 0 260 60" width="100%" height="100%"><path d="M14 28 C20 18,40 14,58 23 L250 28 C254 28.5,254 31.5,250 32 L58 36 C42 41,22 44,14 28 Z" fill="#e8e2d3"/></svg>` },
+      { id: 'bellatrix', name: 'Bellatrix Lestrange Asası', short: 'Bellatrix', wood: 'Ceviz Ağacı', glow: '#ff3b7f', svg: `<svg viewBox="0 0 260 60" width="100%" height="100%"><path d="M14 40 C26 26,48 16,86 24 C132 34,185 18,250 28 L249 32 C188 23,134 40,84 31 Z" fill="#2e201e"/></svg>` },
+      { id: 'dumbledore', name: 'Mürver Asa (Dumbledore)', short: 'Mürver Asa', wood: 'Mürver Ağacı', glow: '#9be7ff', svg: `<svg viewBox="0 0 260 60" width="100%" height="100%"><path d="M12 29 L250 28 L250 32 L12 31 Z" fill="#5e3e28"/><circle cx="38" cy="30" r="8" fill="#4e3422"/><circle cx="82" cy="30" r="6.5" fill="#4e3422"/></svg>` },
+      { id: 'hermione', name: 'Hermione Granger Asası', short: 'Hermione', wood: 'Asma Ağacı', glow: '#ffae52', svg: `<svg viewBox="0 0 260 60" width="100%" height="100%"><path d="M12 26 L250 28 L250 32 L12 34 Z" fill="#7c4827"/></svg>` },
+      { id: 'snape', name: 'Severus Snape Asası', short: 'Snape', wood: 'Abanoz Ağacı', glow: '#b48eff', svg: `<svg viewBox="0 0 260 60" width="100%" height="100%"><path d="M12 23 L70 25 L250 28.5 L250 31.5 L70 35 L12 37 Z" fill="#1e1e26"/></svg>` }
+    ];
+
+    const SPELLS = [
+      ['Aberto','a-BER-to','Tılsım','#fde047','Sarı','charm','flick','Kapıları anında açar.'],
+      ['Accio','AK-si-yo','Tılsım','#ffd966','Altın','charm','pull','Uzaktaki nesneyi çağırır.'],
+      ['Aguamenti','a-gwa-MEN-ti','Tılsım','#38bdf8','Mavi','charm','wave','Asa ucundan su fışkırtır.'],
+      ['Alarte Ascendare','a-LAR-te as-sen-DA-re','Tılsım','#7dd3fc','Açık Mavi','light','lift','Hedefi havaya fırlatır.'],
+      ['Alohomora','a-lo-ho-MO-ra','Tılsım','#fde047','Sarı','charm','flick','Kilitli kapı ve sandıkları açar.'],
+      ['Anapneo','a-NAP-ne-o','İyileştirme','#60a5fa','Mavi','light','flick','Soluk borusunu açar.'],
+      ['Aparecium','a-pa-RE-si-yum','Tılsım','#c4b5fd','Mor','charm','flick','Gizli yazıları görünür kılar.'],
+      ['Ascendio','as-SEN-di-o','Tılsım','#93c5fd','Buz Mavisi','light','lift','Büyücüyü yukarı yükseltir.'],
+      ['Avada Kedavra','a-VA-da ke-DAV-ra','Affedilmez Lanet','#22c55e','Yeşil','curse','zigzag','Öldüren Lanet.'],
+      ['Avis','A-vis','Biçim Değiştirme','#f8fafc','Beyaz','light','circle','Kuş sürüsü çıkarır.'],
+      ['Bombarda','bom-BAR-da','Tılsım','#fb923c','Turuncu','blast','thrust','Patlama yaratır.'],
+      ['Bombarda Maxima','bom-BAR-da MAK-si-ma','Tılsım','#f97316','Alev','blast','thrust','Devasa patlama oluşturur.'],
+      ['Colloportus','ko-lo-POR-tus','Tılsım','#94a3b8','Gümüş','charm','flick','Kapıları mühürler.'],
+      ['Confringo','kon-FRİN-go','Lanet','#ef4444','Kırmızı','blast','thrust','Alevle patlatır.'],
+      ['Confundo','kon-FUN-do','Tılsım','#f472b6','Pembe','charm','circle','Zihni karıştırır.'],
+      ['Crucio','KRU-si-yo','Affedilmez Lanet','#dc2626','Kan Kırmızısı','curse','zigzag','İşkence Laneti.'],
+      ['Defodio','de-FO-di-o','Tılsım','#d97706','Bronz','blast','slash','Taş ve kayayı oyar.'],
+      ['Depulso','de-PUL-so','Tılsım','#60a5fa','Mavi','blast','thrust','Nesneleri uzağa iter.'],
+      ['Descendo','de-SEN-do','Tılsım','#a78bfa','Eflatun','charm','pull','Nesneleri aşağı indirir.'],
+      ['Diffindo','di-FİN-do','Tılsım','#fbbf24','Sarı','charm','slash','Nesneleri kesip ayırır.'],
+      ['Engorgio','en-GOR-ci-yo','Tılsım','#34d399','Yeşil','charm','circle','Boyutu büyütür.'],
+      ['Episkey','e-PİS-ki','İyileştirme','#60a5fa','Mavi','light','flick','Hafif yaraları iyileştirir.'],
+      ['Evanesco','e-va-NES-ko','Biçim Değiştirme','#c084fc','Mor','charm','slash','Nesneyi yok eder.'],
+      ['Expecto Patronum','eks-PEK-to pa-TRO-num','Savunma','#e0f2fe','Gümüş','patronus','circle','Gümüş Patronus çağırır.'],
+      ['Expelliarmus','eks-pe-li-AR-mus','Savunma','#ff3b30','Kızıl','blast','thrust','Asayı elinden fırlatır.'],
+      ['Ferula','fe-RU-la','İyileştirme','#bbf7d0','Açık Yeşil','light','flick','Atel ve sargı sarar.'],
+      ['Fiendfyre','FİND-fayr','Karanlık Sanatlar','#ff5722','Cehennem Ateşi','dark','circle','Lanetli cehennem ateşi.'],
+      ['Finite Incantatem','fi-Nİ-te in-kan-TA-tem','Karşı Büyü','#f87171','Kırmızı','shield','slash','Büyüleri sonlandırır.'],
+      ['Flagrate','fla-GRA-te','Tılsım','#fb7185','Kızıl','charm','zigzag','Ateş izi bırakır.'],
+      ['Flipendo','fli-PEN-do','Tılsım','#38bdf8','Mavi','blast','thrust','Hedefi geriye iter.'],
+      ['Furnunculus','fur-nun-KU-lus','Lanet','#fb923c','Turuncu','dark','flick','Çıban çıkarır.'],
+      ['Geminio','ce-Mİ-ni-yo','Tılsım','#fbbf24','Altın','charm','flick','Kopya oluşturur.'],
+      ['Glacius','GLA-si-us','Tılsım','#67e8f9','Buz Mavisi','shield','thrust','Hedefi dondurur.'],
+      ['Homenum Revelio','HO-me-num re-VE-li-yo','Tılsım','#7dd3fc','Mavi','light','circle','İnsanları ortaya çıkarır.'],
+      ['Immobulus','i-MO-bu-lus','Tılsım','#93c5fd','Mavi','shield','thrust','Hareketsiz bırakır.'],
+      ['Impedimenta','im-pe-di-MEN-ta','Savunma','#38bdf8','Turkuaz','shield','slash','Yavaşlatır veya durdurur.'],
+      ['Imperio','im-PE-ri-yo','Affedilmez Lanet','#eab308','Altın','curse','wave','İradeyi ele geçirir.'],
+      ['Incendio','in-SEN-di-yo','Tılsım','#ff6b00','Alev','blast','thrust','Ateş çıkarır.'],
+      ['Langlock','LANG-lok','Lanet','#a855f7','Mor','dark','flick','Dili damağa yapıştırır.'],
+      ['Legilimens','le-Cİ-li-mens','Zihin Büyüsü','#c084fc','Mor','dark','wave','Zihne girer.'],
+      ['Levicorpus','le-vi-KOR-pus','Uğursuzluk','#a3e635','Yeşil','charm','pull','Baş aşağı asar.'],
+      ['Locomotor Mortis','lo-ko-MO-tor MOR-tis','Lanet','#64748b','Gri','dark','flick','Bacakları kilitler.'],
+      ['Lumos','LU-mos','Tılsım','#fef08a','Sarı','light','lift','Asayı aydınlatır.'],
+      ['Lumos Maxima','LU-mos MAK-si-ma','Tılsım','#ffffff','Beyaz','light','lift','Güçlü ışık küresi.'],
+      ['Melofors','ME-lo-fors','Lanet','#ea580c','Turuncu','dark','circle','Kafayı balkabağına çevirir.'],
+      ['Mobilicorpus','mo-bi-li-KOR-pus','Tılsım','#cbd5e1','Gümüş','charm','pull','Bedenleri taşır.'],
+      ['Morsmordre','mor-MOR-dre','Karanlık İşaret','#4ade80','Yeşil','curse','zigzag','Karanlık İşaret.'],
+      ['Muffliato','muf-li-YA-to','Tılsım','#94a3b8','Gri','shield','wave','Duymayı engeller.'],
+      ['Nox','NOKS','Karşı Büyü','#475569','Koyu Mavi','dark','flick','Işığı söndürür.'],
+      ['Obliviate','o-BLİ-vi-eyt','Hafıza','#67e8f9','Camgöbeği','charm','circle','Anıları siler.'],
+      ['Obscuro','ob-SKU-ro','Tılsım','#334155','Koyu','dark','flick','Gözleri bağlar.'],
+      ['Oppugno','op-PUG-no','Lanet','#f43f5e','Kızıl','blast','thrust','Nesneleri saldırtır.'],
+      ['Orchideous','or-Kİ-di-us','Tılsım','#f472b6','Pembe','light','lift','Çiçek buketi oluşturur.'],
+      ['Petrificus Totalus','pe-TRİ-fi-kus to-TA-lus','Lanet','#cbd5e1','Gri','shield','thrust','Tam vücut kilidi.'],
+      ['Point Me','POYNT Mİ','Tılsım','#fbbf24','Altın','charm','flick','Kuzeyi gösterir.'],
+      ['Prior Incantato','PRİ-or in-kan-TA-to','Tılsım','#e2e8f0','Gümüş','light','circle','Son büyünün yankısı.'],
+      ['Protego','pro-TE-go','Savunma','#38bdf8','Mavi','shield','circle','Koruyucu kalkan.'],
+      ['Protego Maxima','pro-TE-go MAK-si-ma','Savunma','#7dd3fc','Safir','shield','circle','Geniş koruma bariyeri.'],
+      ['Quietus','kvi-YE-tus','Karşı Büyü','#94a3b8','Gri','charm','flick','Sonorus sesini kapatır.'],
+      ['Reducto','re-DUK-to','Lanet','#f43f5e','Yakut','blast','thrust','Katı nesneleri parçalar.'],
+      ['Relashio','re-LA-si-yo','Tılsım','#fb923c','Turuncu','blast','flick','Bağlardan kurtarır.'],
+      ['Rennervate','re-NER-veyt','İyileştirme','#4ade80','Yeşil','light','thrust','Baygınları uyandırır.'],
+      ['Reparo','re-PA-ro','Tılsım','#fcd34d','Altın','light','circle','Kırık nesneleri onarır.'],
+      ['Rictusempra','rik-tu-SEM-pra','Tılsım','#facc15','Sarı','charm','flick','Gıdıklama büyüsü.'],
+      ['Riddikulus','ri-Dİ-kü-lus','Savunma','#facc15','Sarı','light','flick','Böcürtü komik yapar.'],
+      ['Scourgify','SKOR-ci-fay','Tılsım','#bae6fd','Mavi','charm','wave','Temizlik büyüsü.'],
+      ['Sectumsempra','sek-tum-SEM-pra','Karanlık Sanatlar','#b91c1c','Koyu Kızıl','dark','slash','Kılıç yarası açar.'],
+      ['Silencio','si-LEN-si-yo','Tılsım','#64748b','Gri','dark','flick','Susturma büyüsü.'],
+      ['Sonorus','so-NO-rus','Tılsım','#fde047','Sarı','light','lift','Sesi yükseltir.'],
+      ['Stupefy','STU-pi-fay','Savunma','#ef4444','Kızıl','blast','thrust','Sersemletir.'],
+      ['Tarantallegra','ta-ran-ta-LEG-ra','Lanet','#f472b6','Pembe','charm','zigzag','Dans ettirir.'],
+      ['Tergeo','TER-ce-o','Tılsım','#e0f2fe','Beyaz','charm','wave','Yüzeyi temizler.'],
+      ['Waddiwasi','va-di-VA-si','Tılsım','#fb7185','Kızıl','blast','thrust','Nesne fırlatır.'],
+      ['Wingardium Leviosa','vin-GAR-di-yum le-vi-O-sa','Tılsım','#f9e29c','Altın','light','lift','Havaya kaldırır.']
+    ].map(([name,pron,cat,color,colorName,type,anim,desc]) => ({name,pron,cat,color,colorName,type,anim,desc}))
+     .sort((a,b) => a.name.localeCompare(b.name,'tr'));
+
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    let wizardName = saved.wizardName || 'Mustafa Özsoy';
+    let selectedHouseKey = saved.house || 'gryffindor';
+    let selectedWand = WANDS.find(w => w.id === saved.wandId) || WANDS[0];
+    let favSpellName = saved.favSpell || 'Wingardium Leviosa';
+    let currentLetter = 'ALL', currentSpell = SPELLS.find(s => s.name === favSpellName) || SPELLS[0];
+    let questionIndex = 0, houseScores = { gryffindor: 0, slytherin: 0, ravenclaw: 0, hufflepuff: 0 };
+
+    function persistState() { localStorage.setItem(STORAGE_KEY, JSON.stringify({ wizardName, house: selectedHouseKey, wandId: selectedWand.id, favSpell: favSpellName })); }
+    function renderHouseCrest(key) {
+      const h = HOUSES[key];
+      document.getElementById('house-crest-svg').innerHTML = `<path d="M24 4 L42 12 L38 32 C35 39 24 45 24 45 C24 45 13 39 10 32 L6 12 Z" fill="${h.bg}" stroke="${h.color}" stroke-width="2.5"/><text x="24" y="30" text-anchor="middle" font-size="18">${h.icon}</text>`;
+    }
+    function applyHouseTheme(key) {
+      selectedHouseKey = key;
+      document.body.classList.remove('house-gryffindor','house-slytherin','house-ravenclaw','house-hufflepuff');
+      document.body.classList.add(`house-${key}`);
+      const h = HOUSES[key];
+      renderHouseCrest(key);
+      document.getElementById('top-house-subtitle').textContent = `${wizardName} • ${h.name} (${h.motto})`;
+      persistState();
+    }
+    function renderMotionDiagram(anim, color) {
+      const paths = {
+        lift: 'M20 34 L55 8 L90 22', flick: 'M16 28 Q45 8 68 24 T98 14', thrust: 'M14 22 L94 22',
+        slash: 'M18 10 L92 32', circle: 'M55 20 m-14 0 a14 14 0 1 0 28 0 a14 14 0 1 0 -28 0',
+        zigzag: 'M14 30 L36 10 L58 30 L80 10 L98 28', wave: 'M14 24 Q34 8 55 24 T96 24', pull: 'M94 20 L22 20'
+      };
+      document.getElementById('motion-svg').innerHTML = `<path d="${paths[anim] || paths.lift}" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+    }
+
+    // HANE & SEÇMEN ŞAPKA
+    document.getElementById('direct-house-btn').addEventListener('click', () => {
+      const grid = document.getElementById('houses-grid');
+      grid.innerHTML = Object.entries(HOUSES).map(([k,h]) => `<div class="house-pick-card ${k===selectedHouseKey?'selected':''}" data-house="${k}"><div style="font-size:2rem;">${h.icon}</div><div class="wand-card-title">${h.name}</div><div class="wand-card-meta">${h.motto}</div></div>`).join('');
+      grid.querySelectorAll('.house-pick-card').forEach(c => c.addEventListener('click', () => { applyHouseTheme(c.dataset.house); playSpellSound('light'); document.getElementById('house-modal').classList.remove('open'); }));
+      document.getElementById('house-modal').classList.add('open');
+    });
+    document.getElementById('close-house-modal').addEventListener('click', () => document.getElementById('house-modal').classList.remove('open'));
+
+    const SORTING_QUESTIONS = [
+      { hatLine: 'Hmm, zor... Karanlık bir koridorda kilitli bir kapı bulsan ne yaparsın?', choices: [{ text: 'Asama sarılır, içeri dalarım!', house: 'gryffindor' }, { text: 'Rünleri çözer öyle girerim.', house: 'ravenclaw' }, { text: 'Fırsatı kendi lehime çeviririm.', house: 'slytherin' }, { text: 'Dostlarımla birlikte hareket ederim.', house: 'hufflepuff' }]},
+      { hatLine: 'Şu iksirden bir yudum içsen hangisini vermesini isterdin?', choices: [{ text: 'Güç ve zafer.', house: 'slytherin' }, { text: 'Bilgelik ve sırların anahtarı.', house: 'ravenclaw' }, { text: 'Sarsılmaz cesaret.', house: 'gryffindor' }, { text: 'Sadakat ve huzur.', house: 'hufflepuff' }]},
+      { hatLine: 'Tarih kitaplarında nasıl anılmak isterdin?', choices: [{ text: 'Efsanevi bir kahraman.', house: 'gryffindor' }, { text: 'En büyük bilgin.', house: 'ravenclaw' }, { text: 'Zirvedeki lider.', house: 'slytherin' }, { text: 'Adil ve güvenilir biri.', house: 'hufflepuff' }]}
+    ];
+
+    document.getElementById('confirm-name-btn').addEventListener('click', () => {
+      const raw = document.getElementById('wizard-name-input').value.trim();
+      if (!raw) { document.getElementById('name-error').textContent = 'Lütfen büyücü adını yaz!'; return; }
+      document.getElementById('name-error').textContent = '';
+      wizardName = raw; persistState(); getAudioCtx();
+      document.getElementById('landing-screen').classList.add('hidden');
+      document.getElementById('sorting-screen').classList.add('open');
+      questionIndex = 0; houseScores = { gryffindor:0, slytherin:0, ravenclaw:0, hufflepuff:0 };
+      document.getElementById('hat-start-area').style.display = 'block';
+      document.getElementById('hat-question-area').style.display = 'none';
+      document.getElementById('hat-result-area').style.display = 'none';
+      document.getElementById('hat-speech').textContent = `"Ah, ${wizardName}... Hogwarts'a hoş geldin!"`;
+    });
+    document.getElementById('start-sorting-btn').addEventListener('click', () => { document.getElementById('hat-start-area').style.display = 'none'; document.getElementById('hat-question-area').style.display = 'block'; showQ(); });
+    function showQ() {
+      const q = SORTING_QUESTIONS[questionIndex];
+      document.getElementById('question-progress').textContent = `Soru ${questionIndex+1} / 3`;
+      document.getElementById('hat-speech').textContent = `"${q.hatLine}"`;
+      const grid = document.getElementById('choices-grid');
+      grid.innerHTML = q.choices.map((c,i) => `<button class="choice-btn" data-house="${c.house}">${i+1}. ${c.text}</button>`).join('');
+      grid.querySelectorAll('.choice-btn').forEach(btn => btn.addEventListener('click', () => { houseScores[btn.dataset.house]++; questionIndex++; if (questionIndex < 3) showQ(); else finishSort(); }));
+    }
+    function finishSort() {
+      document.getElementById('hat-question-area').style.display = 'none';
+      let winner = 'gryffindor', max = -1;
+      for (const [k,v] of Object.entries(houseScores)) { if (v > max) { max = v; winner = k; } }
+      applyHouseTheme(winner);
+      const h = HOUSES[winner];
+      document.getElementById('hat-speech').textContent = `"${h.name}!"`;
+      document.getElementById('result-house-name').textContent = `${h.icon} ${h.name}`;
+      document.getElementById('result-house-desc').textContent = h.desc;
+      document.getElementById('hat-result-area').style.display = 'block';
+    }
+    document.getElementById('enter-encyclopedia-btn').addEventListener('click', () => { document.getElementById('sorting-screen').classList.remove('open'); document.getElementById('app-screen').classList.add('visible'); setTimeout(() => { resizeStage(); selectAndCast(currentSpell); }, 180); });
+    document.getElementById('back-home').addEventListener('click', () => { document.getElementById('app-screen').classList.remove('visible'); document.getElementById('landing-screen').classList.remove('hidden'); });
+
+    // ASA
+    function updateWandUI() {
+      document.getElementById('wand-svg-container').innerHTML = selectedWand.svg;
+      document.getElementById('duel-player-wand').innerHTML = selectedWand.svg;
+      document.getElementById('duel-bot-wand').innerHTML = WANDS[1].svg;
+      document.getElementById('landing-wand-short').textContent = selectedWand.short;
+      document.getElementById('top-wand-name').textContent = selectedWand.short;
+      document.getElementById('wand-owner-tag').textContent = selectedWand.name;
+      persistState();
+    }
+    function openWandModal() {
+      const g = document.getElementById('wands-grid');
+      g.innerHTML = WANDS.map(w => `<div class="wand-card ${w.id===selectedWand.id?'selected':''}" data-id="${w.id}"><div class="wand-card-preview">${w.svg}</div><div class="wand-card-title">${w.name}</div><div class="wand-card-meta">${w.wood}</div></div>`).join('');
+      g.querySelectorAll('.wand-card').forEach(c => c.addEventListener('click', () => { selectedWand = WANDS.find(w=>w.id===c.dataset.id)||WANDS[0]; updateWandUI(); document.getElementById('wand-modal').classList.remove('open'); }));
+      document.getElementById('wand-modal').classList.add('open');
+    }
+    document.getElementById('open-wand-landing').addEventListener('click', openWandModal);
+    document.getElementById('open-wand-app').addEventListener('click', openWandModal);
+    document.getElementById('close-wand-modal').addEventListener('click', () => document.getElementById('wand-modal').classList.remove('open'));
+
+    // BÜYÜLER
+    const searchInput = document.getElementById('search-input');
+    function renderAlpha() {
+      const letters = ['ALL', ...new Set(SPELLS.map(s=>s.name[0].toUpperCase()))];
+      const bar = document.getElementById('alpha-bar');
+      bar.innerHTML = letters.map(l => `<button class="alpha-btn ${l===currentLetter?'active':''}" data-l="${l}">${l==='ALL'?'TÜMÜ':l}</button>`).join('');
+      bar.querySelectorAll('.alpha-btn').forEach(b => b.addEventListener('click', () => { currentLetter = b.dataset.l; renderAlpha(); renderSpells(); }));
+    }
+    function renderSpells() {
+      const q = searchInput.value.trim().toLocaleLowerCase('tr');
+      const list = SPELLS.filter(s => (currentLetter==='ALL'||s.name[0].toUpperCase()===currentLetter) && (!q||s.name.toLocaleLowerCase('tr').includes(q)||s.desc.toLocaleLowerCase('tr').includes(q)));
+      document.getElementById('spell-count').textContent = `${list.length} Büyü`;
+      const grid = document.getElementById('spells-grid');
+      grid.innerHTML = list.map(s => `<button class="spell-btn ${currentSpell&&currentSpell.name===s.name?'active':''}" data-name="${s.name}" style="--spell-color:${s.color}"><div class="spell-btn-name">${s.name}${s.name===favSpellName?' ⭐':''}</div><div class="spell-btn-cat">${s.cat}</div></button>`).join('');
+      grid.querySelectorAll('.spell-btn').forEach(b => b.addEventListener('click', () => { const sp = SPELLS.find(x=>x.name===b.dataset.name); if(sp) selectAndCast(sp); }));
+    }
+
+    const wandStage = document.getElementById('wand-stage'), wandHolder = document.getElementById('wand-holder'), wandTipGlow = document.getElementById('wand-tip-glow');
+    const stageCanvas = document.getElementById('stage-canvas'), sctx = stageCanvas.getContext('2d');
+    let sParticles = [], sBeams = [];
+    function resizeStage() { stageCanvas.width = wandStage.clientWidth || 420; stageCanvas.height = wandStage.clientHeight || 300; }
+
+    function selectAndCast(spell) {
+      currentSpell = spell;
+      document.getElementById('info-title').textContent = spell.name;
+      document.getElementById('info-pronunciation').textContent = `Okunuş: ${spell.pron}`;
+      document.getElementById('info-category').textContent = `Tür: ${spell.cat}`;
+      document.getElementById('info-color').textContent = `Işık: ${spell.colorName}`;
+      document.getElementById('info-desc').textContent = spell.desc;
+      document.getElementById('info-motion').textContent = spell.anim;
+      document.getElementById('stage-category').textContent = spell.cat;
+      document.getElementById('fav-spell-btn').textContent = spell.name === favSpellName ? '⭐ Favoride' : '☆ Favori';
+      renderMotionDiagram(spell.anim, spell.color); renderSpells(); playSpellSound(spell.type); resizeStage();
+
+      const shield = document.getElementById('target-shield'), ice = document.getElementById('target-ice'), core = document.getElementById('target-core');
+      shield.classList.toggle('active', spell.type === 'shield');
+      ice.classList.toggle('active', spell.name === 'Glacius');
+      core.textContent = spell.type === 'shield' ? '🛡️' : spell.name === 'Glacius' ? '❄️' : spell.name === 'Incendio' ? '🔥' : spell.type === 'patronus' ? '🦌' : '✨';
+
+      wandTipGlow.style.background = spell.color; wandTipGlow.style.boxShadow = `0 0 22px 9px ${spell.color}`; wandTipGlow.style.opacity = '1';
+      wandHolder.animate([{transform:'rotate(-24deg) translateY(14px)'},{transform:'rotate(-45deg) translateY(-16px)'},{transform:'rotate(18deg) translateY(18px)'},{transform:'rotate(-18deg) translateY(14px)'}],{duration:620,easing:'cubic-bezier(0.22,1,0.36,1)'});
+      if (spell.type==='blast'||spell.type==='curse'||spell.type==='dark') { wandStage.classList.remove('shake'); void wandStage.offsetWidth; wandStage.classList.add('shake'); }
+      const sr = wandStage.getBoundingClientRect(), tr = wandTipGlow.getBoundingClientRect(), tg = core.getBoundingClientRect();
+      const x1 = tr.left + tr.width/2 - sr.left, y1 = tr.top + tr.height/2 - sr.top, x2 = tg.left + tg.width/2 - sr.left, y2 = tg.top + tg.height/2 - sr.top;
+      sBeams.push({x1,y1,x2,y2,life:1,color:spell.color});
+      for (let i=0;i<36;i++){const a=(Math.PI*2*i)/36,sp=Math.random()*5+1.5; sParticles.push({x:x2,y:y2,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,size:Math.random()*3.6+1.4,life:1,color:spell.color});}
+      setTimeout(()=>{wandTipGlow.style.opacity='0';},420);
+    }
+
+    document.getElementById('fav-spell-btn').addEventListener('click', () => { favSpellName = currentSpell.name; persistState(); document.getElementById('fav-spell-btn').textContent = '⭐ Favoride'; renderSpells(); });
+
+    // ÖĞRENCİ KARTI PNG
+    document.getElementById('download-card-btn').addEventListener('click', () => {
+      const h = HOUSES[selectedHouseKey];
+      const c = document.createElement('canvas'); c.width = 640; c.height = 380;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = h.bg; ctx.fillRect(0,0,640,380);
+      ctx.strokeStyle = '#f5ca56'; ctx.lineWidth = 8; ctx.strokeRect(18,18,604,344);
+      ctx.fillStyle = '#fff0a6'; ctx.font = 'bold 42px Cinzel Decorative, serif'; ctx.fillText('HOGWARTS', 44, 86);
+      ctx.fillStyle = '#f6f0e2'; ctx.font = '26px Cinzel, serif'; ctx.fillText(`Büyücü: ${wizardName}`, 44, 155);
+      ctx.fillText(`Hane: ${h.icon} ${h.name}`, 44, 205);
+      ctx.fillText(`Asa: ${selectedWand.name}`, 44, 255);
+      ctx.fillText(`Favori Büyü: ${favSpellName}`, 44, 305);
+      const a = document.createElement('a'); a.download = `${wizardName.toLowerCase().replace(/\s+/g,'-')}-hogwarts-karti.png`; a.href = c.toDataURL(); a.click();
+    });
+
+    // BÜYÜ TESTİ
+    let quizScore = 0, quizTimerId = null, quizCorrect = null;
+    function nextQuiz() {
+      clearInterval(quizTimerId);
+      const target = SPELLS[Math.floor(Math.random()*SPELLS.length)];
+      quizCorrect = target.name;
+      const pool = [target, ...SPELLS.filter(s=>s.name!==target.name).sort(()=>Math.random()-0.5).slice(0,3)].sort(()=>Math.random()-0.5);
+      document.getElementById('quiz-prompt').textContent = `Etki: "${target.desc}" — Hangi büyü?`;
+      const opts = document.getElementById('quiz-options');
+      opts.innerHTML = pool.map(p => `<button class="choice-btn" data-n="${p.name}">${p.name}</button>`).join('');
+      opts.querySelectorAll('.choice-btn').forEach(b => b.addEventListener('click', () => {
+        if (b.dataset.n === quizCorrect) { quizScore++; playSpellSound('light'); } else { playSpellSound('curse'); }
+        document.getElementById('quiz-score').textContent = quizScore; nextQuiz();
+      }));
+      let left = 5; document.getElementById('quiz-timer').textContent = left;
+      quizTimerId = setInterval(() => { left--; document.getElementById('quiz-timer').textContent = left; if (left<=0) nextQuiz(); }, 1000);
+    }
+    document.getElementById('open-quiz-btn').addEventListener('click', () => { quizScore = 0; document.getElementById('quiz-score').textContent = 0; document.getElementById('quiz-modal').classList.add('open'); nextQuiz(); });
+    document.getElementById('close-quiz-modal').addEventListener('click', () => { clearInterval(quizTimerId); document.getElementById('quiz-modal').classList.remove('open'); });
+
+    // GÜÇLENDİRİLMİŞ 1V1 DÜELLO
+    const duelCanvas = document.getElementById('duel-canvas'), dctx = duelCanvas.getContext('2d');
+    let duelBolts = [], duelSparks = [], duelBusy = false;
+    let pHp = 100, bHp = 100, pMp = 100, bMp = 100, botStunned = false, playerShield = false, botShield = false;
+
+    function resizeDuelCanvas() {
+      const arena = document.getElementById('duel-arena');
+      duelCanvas.width = arena.clientWidth || 920;
+      duelCanvas.height = arena.clientHeight || 290;
+    }
+
+    function syncDuelUI() {
+      document.getElementById('duel-player-label').textContent = `${wizardName} (${HOUSES[selectedHouseKey].icon})`;
+      document.getElementById('duel-player-hp').textContent = `${pHp} HP`;
+      document.getElementById('duel-bot-hp').textContent = `${bHp} HP`;
+      document.getElementById('duel-player-bar').style.width = `${pHp}%`;
+      document.getElementById('duel-bot-bar').style.width = `${bHp}%`;
+      document.getElementById('duel-player-mp').style.width = `${pMp}%`;
+      document.getElementById('duel-bot-mp').style.width = `${bMp}%`;
+      document.getElementById('duel-player-shield').classList.toggle('active', playerShield);
+      document.getElementById('duel-bot-shield').classList.toggle('active', botShield);
+      document.querySelectorAll('.duel-move-btn').forEach(btn => {
+        const cost = btn.dataset.move === 'avada' ? 55 : btn.dataset.move === 'expelliarmus' ? 20 : btn.dataset.move === 'protego' ? 10 : 15;
+        btn.disabled = duelBusy || (pHp <= 0 || bHp <= 0 ? false : pMp < cost);
+      });
+    }
+
+    function pushDuelHistory(text) {
+      const h = document.getElementById('duel-history');
+      const row = document.createElement('div');
+      row.textContent = text;
+      h.prepend(row);
+    }
+
+    function resetDuel() {
+      pHp = 100; bHp = 100; pMp = 100; bMp = 100; botStunned = false; playerShield = false; botShield = false; duelBusy = false;
+      document.getElementById('duel-history').innerHTML = '';
+      document.getElementById('duel-player-tag').textContent = 'Hazır';
+      document.getElementById('duel-bot-tag').textContent = 'Hazır';
+      document.getElementById('duel-log').textContent = 'Düello başladı! Seçtiğin asayla hamleni yap.';
+      resizeDuelCanvas(); syncDuelUI();
+    }
+
+    function launchDuelBolt(fromPlayer, color, onHit) {
+      resizeDuelCanvas();
+      const w = duelCanvas.width, h = duelCanvas.height;
+      const startX = fromPlayer ? 150 : w - 150;
+      const endX = fromPlayer ? w - 110 : 110;
+      const y = h * 0.62;
+      const wandEl = document.getElementById(fromPlayer ? 'duel-player-wand' : 'duel-bot-wand');
+      wandEl.style.transform = fromPlayer ? 'rotate(-24deg) scale(1.08)' : 'scaleX(-1) rotate(-24deg) scale(1.08)';
+      setTimeout(() => { wandEl.style.transform = fromPlayer ? '' : 'scaleX(-1)'; }, 260);
+      duelBolts.push({ x: startX, y, endX, vx: (endX - startX) / 18, color, onHit, done: false });
+    }
+
+    function shakeArena() {
+      const arena = document.getElementById('duel-arena');
+      arena.classList.remove('shake'); void arena.offsetWidth; arena.classList.add('shake');
+    }
+
+    document.getElementById('open-duel-btn').addEventListener('click', () => { resetDuel(); document.getElementById('duel-screen').classList.add('open'); setTimeout(resizeDuelCanvas, 80); });
+    document.getElementById('restart-duel-btn').addEventListener('click', resetDuel);
+    document.getElementById('exit-duel-btn').addEventListener('click', () => document.getElementById('duel-screen').classList.remove('open'));
+
+    document.querySelectorAll('.duel-move-btn').forEach(btn => btn.addEventListener('click', () => {
+      if (pHp <= 0 || bHp <= 0) { resetDuel(); return; }
+      if (duelBusy) return;
+      const move = btn.dataset.move;
+      const costs = { stupefy: 15, expelliarmus: 20, protego: 10, avada: 55 };
+      if (pMp < costs[move]) return;
+      duelBusy = true;
+      pMp = Math.max(0, pMp - costs[move]);
+      pMp = Math.min(100, pMp + 6);
+      syncDuelUI();
+
+      if (move === 'protego') {
+        playerShield = true;
+        pHp = Math.min(100, pHp + 12);
+        playSpellSound('shield');
+        document.getElementById('duel-player-tag').textContent = 'Kalkanlı 🛡️';
+        document.getElementById('duel-log').textContent = `${wizardName} Protego açtı (+12 HP, kalkan aktif).`;
+        pushDuelHistory(`🛡️ ${wizardName}: Protego (+12 HP)`);
+        syncDuelUI();
+        setTimeout(botTurn, 650);
+        return;
+      }
+
+      const spellMeta = {
+        stupefy: { dmg: 24, color: '#ef4444', type: 'blast', label: 'Stupefy' },
+        expelliarmus: { dmg: 18, color: '#ff3b30', type: 'blast', label: 'Expelliarmus' },
+        avada: { dmg: 48, color: '#22c55e', type: 'curse', label: 'Avada Kedavra' }
+      }[move];
+
+      playSpellSound(spellMeta.type);
+      launchDuelBolt(true, spellMeta.color, () => {
+        let dmg = spellMeta.dmg;
+        if (botShield) { dmg = Math.round(dmg * 0.35); botShield = false; }
+        bHp = Math.max(0, bHp - dmg);
+        if (move === 'expelliarmus') botStunned = true;
+        shakeArena();
+        document.getElementById('duel-log').textContent = `${wizardName}, ${spellMeta.label} ile ${dmg} hasar verdi!`;
+        pushDuelHistory(`⚡ ${wizardName} → ${spellMeta.label} (-${dmg} HP)`);
+        syncDuelUI();
+        if (bHp <= 0) {
+          document.getElementById('duel-log').textContent = `🏆 ${wizardName} düelloyu kazandı! Yeniden başlamak için hamle seç.`;
+          duelBusy = false; syncDuelUI();
+        } else {
+          setTimeout(botTurn, 620);
+        }
+      });
+    }));
+
+    function botTurn() {
+      if (bHp <= 0 || pHp <= 0) { duelBusy = false; syncDuelUI(); return; }
+      if (botStunned) {
+        botStunned = false;
+        document.getElementById('duel-bot-tag').textContent = 'Sersemledi';
+        document.getElementById('duel-log').textContent = 'Karanlık Düellocu sersemlediği için bu tur saldıramadı!';
+        pushDuelHistory('💫 Bot sersemledi (tur kaçırdı)');
+        duelBusy = false; syncDuelUI();
+        return;
+      }
+      bMp = Math.min(100, bMp + 14);
+      if (bHp < 35 && bMp >= 12 && Math.random() < 0.4) {
+        botShield = true; bMp -= 12; bHp = Math.min(100, bHp + 10);
+        playSpellSound('shield');
+        document.getElementById('duel-bot-tag').textContent = 'Kalkanlı 🛡️';
+        document.getElementById('duel-log').textContent = 'Bot Protego kalkanı açtı (+10 HP)!';
+        pushDuelHistory('🛡️ Bot: Protego (+10 HP)');
+        duelBusy = false; syncDuelUI();
+        return;
+      }
+      const darkSpell = bMp >= 40 && Math.random() < 0.35
+        ? { dmg: 30, color: '#4ade80', type: 'curse', label: 'Morsmordre' }
+        : { dmg: 18, color: '#c084fc', type: 'dark', label: 'Sectumsempra' };
+      bMp = Math.max(0, bMp - 15);
+      playSpellSound(darkSpell.type);
+      launchDuelBolt(false, darkSpell.color, () => {
+        let dmg = darkSpell.dmg;
+        if (playerShield) { dmg = Math.round(dmg * 0.3); playerShield = false; }
+        pHp = Math.max(0, pHp - dmg);
+        shakeArena();
+        document.getElementById('duel-player-tag').textContent = 'Hazır';
+        document.getElementById('duel-bot-tag').textContent = 'Hazır';
+        document.getElementById('duel-log').textContent = pHp <= 0
+          ? '💀 Düelloyu kaybettin! Yeniden başlamak için bir büyü seç.'
+          : `Bot ${darkSpell.label} ile ${dmg} hasar vurdu!`;
+        pushDuelHistory(`🌑 Bot → ${darkSpell.label} (-${dmg} HP)`);
+        duelBusy = false; syncDuelUI();
+      });
+    }
+
+    function loopDuelCanvas() {
+      dctx.clearRect(0,0,duelCanvas.width,duelCanvas.height);
+      duelBolts.forEach(b => {
+        b.x += b.vx;
+        dctx.save();
+        dctx.shadowBlur = 18; dctx.shadowColor = b.color;
+        dctx.strokeStyle = b.color; dctx.lineWidth = 7; dctx.lineCap = 'round';
+        dctx.beginPath(); dctx.moveTo(b.x - b.vx * 3.5, b.y); dctx.lineTo(b.x, b.y); dctx.stroke();
+        dctx.restore();
+        const hit = b.vx > 0 ? b.x >= b.endX : b.x <= b.endX;
+        if (hit && !b.done) {
+          b.done = true;
+          for (let i=0;i<26;i++){const a=(Math.PI*2*i)/26,sp=Math.random()*5+1.5; duelSparks.push({x:b.endX,y:b.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,color:b.color});}
+          if (b.onHit) b.onHit();
+        }
+      });
+      duelBolts = duelBolts.filter(b => !b.done);
+      duelSparks.forEach(sp => {
+        sp.x += sp.vx; sp.y += sp.vy; sp.life -= 0.035;
+        dctx.globalAlpha = Math.max(0, sp.life); dctx.fillStyle = sp.color;
+        dctx.beginPath(); dctx.arc(sp.x, sp.y, 3.2, 0, Math.PI*2); dctx.fill();
+      });
+      duelSparks = duelSparks.filter(sp => sp.life > 0);
+      dctx.globalAlpha = 1;
+      requestAnimationFrame(loopDuelCanvas);
+    }
+
+    function loopStage(){
+      sctx.clearRect(0,0,stageCanvas.width,stageCanvas.height);
+      sBeams.forEach(b=>{sctx.beginPath();sctx.moveTo(b.x1,b.y1);sctx.lineTo(b.x2,b.y2);sctx.strokeStyle=b.color;sctx.globalAlpha=Math.max(0,b.life);sctx.lineWidth=b.life*6;sctx.stroke();b.life-=0.04;});
+      sBeams=sBeams.filter(b=>b.life>0);
+      sParticles.forEach(p=>{sctx.beginPath();sctx.arc(p.x,p.y,p.size,0,Math.PI*2);sctx.fillStyle=p.color;sctx.globalAlpha=Math.max(0,p.life);sctx.fill();p.x+=p.vx;p.y+=p.vy;p.life-=0.025;});
+      sParticles=sParticles.filter(p=>p.life>0);
+      sctx.globalAlpha=1; requestAnimationFrame(loopStage);
+    }
+
+    const bgCanvas = document.getElementById('bg-canvas'), bctx = bgCanvas.getContext('2d');
+    const fxCanvas = document.getElementById('fx-canvas'), fctx = fxCanvas.getContext('2d');
+    let stars = [], shootingStars = [], cursorSparks = [];
+    function resizeGlobals(){
+      bgCanvas.width = fxCanvas.width = window.innerWidth; bgCanvas.height = fxCanvas.height = window.innerHeight;
+      stars = Array.from({length:360},()=>({x:Math.random()*bgCanvas.width,y:Math.random()*bgCanvas.height,r:Math.random()*2.3+0.4,phase:Math.random()*Math.PI*2,speed:Math.random()*0.045+0.012,sparkle:Math.random()>0.84}));
+      resizeStage(); resizeDuelCanvas();
+    }
+    window.addEventListener('resize', resizeGlobals); resizeGlobals();
+    window.addEventListener('pointermove', e => { if (Math.random()>0.4) return; const c = getComputedStyle(document.body).getPropertyValue('--particle-color').trim()||'#ffe885'; cursorSparks.push({x:e.clientX,y:e.clientY,vx:(Math.random()-0.5)*1.2,vy:Math.random()*1.1+0.2,size:Math.random()*2.4+0.8,life:1,color:c}); });
+    function loopGlobals(){
+      const c = getComputedStyle(document.body).getPropertyValue('--particle-color').trim()||'#ffe885';
+      bctx.clearRect(0,0,bgCanvas.width,bgCanvas.height);
+      if (Math.random()<0.012) shootingStars.push({x:Math.random()*bgCanvas.width*0.85,y:Math.random()*bgCanvas.height*0.35,vx:7+Math.random()*4,vy:2.5+Math.random()*2,life:1});
+      shootingStars.forEach(s=>{bctx.save();bctx.globalAlpha=s.life;bctx.strokeStyle='#fff6c4';bctx.lineWidth=2;bctx.beginPath();bctx.moveTo(s.x,s.y);bctx.lineTo(s.x-s.vx*7,s.y-s.vy*7);bctx.stroke();bctx.restore();s.x+=s.vx;s.y+=s.vy;s.life-=0.025;});
+      shootingStars=shootingStars.filter(s=>s.life>0);
+      stars.forEach(st=>{st.phase+=st.speed;const blink=Math.pow(0.5+0.5*Math.sin(st.phase),1.6);bctx.save();bctx.globalAlpha=0.12+blink*0.88;bctx.fillStyle=st.sparkle?'#ffffff':c;if(st.sparkle&&blink>0.65){const s=st.r*3.2*blink;bctx.fillRect(st.x-s,st.y-0.7,s*2,1.4);bctx.fillRect(st.x-0.7,st.y-s,1.4,s*2);}bctx.beginPath();bctx.arc(st.x,st.y,st.r*(0.65+blink*0.55),0,Math.PI*2);bctx.fill();bctx.restore();});
+      fctx.clearRect(0,0,fxCanvas.width,fxCanvas.height);
+      cursorSparks.forEach(sp=>{fctx.globalAlpha=Math.max(0,sp.life);fctx.fillStyle=sp.color;fctx.beginPath();fctx.arc(sp.x,sp.y,sp.size,0,Math.PI*2);fctx.fill();sp.x+=sp.vx;sp.y+=sp.vy;sp.life-=0.04;});
+      cursorSparks=cursorSparks.filter(sp=>sp.life>0); fctx.globalAlpha=1; requestAnimationFrame(loopGlobals);
+    }
+
+    document.getElementById('wizard-name-input').value = wizardName;
+    document.getElementById('cast-again-btn').addEventListener('click',()=>{if(currentSpell)selectAndCast(currentSpell);});
+    document.getElementById('music-toggle').addEventListener('click',toggleMusic);
+    document.getElementById('toggle-music-landing').addEventListener('click',toggleMusic);
+    document.getElementById('sound-toggle').addEventListener('click',e=>{soundEnabled=!soundEnabled;e.target.textContent=soundEnabled?'🔊 Ses Açık':'🔇 Sessiz';});
+    searchInput.addEventListener('input',renderSpells);
+
+    applyHouseTheme(selectedHouseKey); updateWandUI(); renderAlpha(); renderSpells(); syncDuelUI(); loopStage(); loopDuelCanvas(); loopGlobals();
+  </script>
+</body>
+</html>
